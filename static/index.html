@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LEGIONS — Battles of the Ancient World</title>
+<link rel="preload" href="/static/fonts/cinzel.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+<!-- ======================= MENU ======================= -->
+<section id="menu" class="screen">
+  <div class="menu-bg"></div>
+  <header class="masthead">
+    <div class="laurel">❦</div>
+    <h1>LEGIONS</h1>
+    <p class="tagline">Battles of the Ancient World</p>
+    <div class="rule"><span></span><i>SPQR</i><span></span></div>
+  </header>
+  <div id="cards" class="cards"></div>
+  <footer class="menu-foot">
+    <div class="diff">
+      <span>Opponent</span>
+      <button data-diff="easy">Tiro <small>easy</small></button>
+      <button data-diff="normal" class="on">Veteranus <small>standard</small></button>
+      <button data-diff="hard">Imperator <small>stubborn</small></button>
+    </div>
+    <button id="btn-codex-menu" class="ghost">How to play</button>
+    <button id="btn-resume" class="ghost hidden">Resume last battle</button>
+  </footer>
+</section>
+
+<!-- ======================= GAME ======================= -->
+<section id="game" class="screen hidden">
+  <header class="topbar">
+    <button id="btn-menu" class="ghost small" title="Leave the battle">☰ Battles</button>
+    <div class="battle-title"><b id="bt-name"></b><span id="bt-date"></span></div>
+    <div class="turnbox">
+      <div id="turn-pips" class="pips"></div>
+      <div id="turn-label" class="turn-label"></div>
+    </div>
+    <div id="active-banner" class="active-banner"></div>
+    <div class="top-actions">
+      <button id="btn-speed" class="ghost small" title="Animation speed">▶ Normal</button>
+      <button id="btn-weather" class="ghost small" title="Clouds, dust and rain over the map">Weather</button>
+      <button id="btn-brief" class="ghost small">Briefing</button>
+      <button id="btn-codex" class="ghost small">Rules</button>
+    </div>
+  </header>
+
+  <aside class="left">
+    <div id="armies"></div>
+    <div class="chronicle">
+      <h3>Chronicle</h3>
+      <div id="log"></div>
+    </div>
+  </aside>
+
+  <main class="field">
+    <canvas id="board"></canvas>
+    <div id="tip" class="tip hidden"></div>
+    <div id="dice" class="dice hidden"></div>
+    <div id="banner" class="banner hidden"></div>
+    <div id="toast" class="toast hidden"></div>
+    <div id="choice" class="choice hidden"></div>
+    <div id="loading" class="loading hidden"><div class="spinner"></div><span>Surveying the field…</span></div>
+    <div class="hints">Click a unit, then a hex to move · click an enemy to attack · <kbd>Q</kbd>/<kbd>E</kbd> turn · <kbd>Tab</kbd> next unit · <kbd>Space</kbd> end turn · drag to pan, wheel to zoom</div>
+  </main>
+
+  <aside class="right">
+    <div id="card" class="card"></div>
+    <div class="orders">
+      <button id="btn-undo" class="ghost">↶ Undo</button>
+      <button id="btn-next" class="ghost">Next unit</button>
+      <button id="btn-end" class="primary">End Turn</button>
+    </div>
+  </aside>
+</section>
+
+<!-- ======================= MODALS ======================= -->
+<div id="modal" class="modal hidden"><div class="sheet"><div id="modal-body"></div></div></div>
+
+<template id="codex-tpl">
+  <h2>The Rules of War</h2>
+  <p class="lede">LEGIONS is a hex-and-counter game in the classic manner: facing matters, lines matter, and the army that keeps its order longest wins.</p>
+  <div class="cols">
+  <div>
+  <h4>The turn</h4>
+  <p>Players alternate. At the start of your turn the game rallies your troops, brings on reinforcements and checks who is in command. Then every one of your units may <b>move</b> and make one <b>attack</b> — shoot or fight. Open-order missile troops may shoot first and move afterwards. A unit that fights hand to hand is finished for the turn.</p>
+  <h4>Facing and zones of control</h4>
+  <p>Formed units face a corner of their hex. The two hexes ahead are their <b class="g">front</b>, the two beside them their <b class="a">flanks</b>, the two behind their <b class="r">rear</b>. They may only attack to the front, and they control their front and flank hexes: an enemy entering one must stop, and may not slide from one controlled hex straight into another. Open-order troops (skirmishers, light horse, horse archers) have no facing, no flanks and no zone of control, and may pass through friends.</p>
+  <p><b>Reaction.</b> A steady formed unit with no enemy to its front will wheel to face anyone who arrives on its flank or rear. To roll up a line you must first <i>pin</i> it from the front.</p>
+  <h4>Melee</h4>
+  <p>The attacker rolls his melee dice; the defender strikes back with half. Each 5 or 6 removes a strength step (4+ against unarmoured troops, only 6 against cataphracts).</p>
+  <ul>
+    <li><b>Flank attack</b> +1 die, and the reply loses a die. <b>Rear attack</b> +2 dice and no reply.</li>
+    <li><b>Charge</b>: cavalry and warbands that moved add their impact dice — but not uphill, into woods, bog or fortifications, and cavalry lose a die of it against the front of steady infantry.</li>
+    <li><b>Leader</b> present +1. <b>Disordered</b> −1. <b>Depleted</b> (half strength or less) −1. Attacking <b>uphill</b>, into <b>woods</b> or a <b>rampart</b> −1. Standing in <b>bog or stream</b> −1.</li>
+  </ul>
+  <p><b>Evade.</b> Light troops attacked by slower enemies usually slip away two hexes instead of fighting. If they fail, they are caught (+1 die to the attacker).</p>
+  <p><b>Advance and pursuit.</b> If the defender's hex is emptied the attacker may advance into it (warbands must). Heavy cavalry and cataphracts that advance may attack once more.</p>
+  </div>
+  <div>
+  <h4>Missiles</h4>
+  <p>Javelins reach 2 hexes; slings and bows 3. Roll the missile dice: 5+ hits formed troops, 6 hits open-order troops, cataphracts and legions in testudo. Woods and walls cost the shooter a die and block line of sight. Arrows unsettle and drive back; they do not rout.</p>
+  <h4>Morale</h4>
+  <p>A unit that loses steps rolls two dice against its morale. Leaders, supporting friends and fortifications help; disorder, depletion, heavy losses, isolation and being hit in flank or rear all hurt.</p>
+  <ul>
+    <li><b>Fail</b>: the unit is driven back one hex, <b>disordered</b>.</li>
+    <li><b>Fail by 4</b>, or fail by 2 when already disordered: it <b>routs</b>, runs for its own edge, and counts as lost until rallied.</li>
+    <li>A unit that cannot retreat — blocked by enemies, their zones of control or the map — loses another step instead. Surrounded armies die where they stand.</li>
+  </ul>
+  <h4>Command</h4>
+  <p>Leaders ride with a unit and command everything within their radius. Out-of-command units move at half speed and cannot rally from rout. A leader adds a die and a morale point to his own unit; great captains inspire everyone in reach. Leaders can fall.</p>
+  <h4>Victory</h4>
+  <p>Every unit destroyed or routed, every leader and eagle lost, drains its army's <b>morale</b>. When morale is gone the army breaks and the battle is over. Each battle adds its own conditions — read the briefing.</p>
+  </div>
+  </div>
+  <h4>Troop types</h4>
+  <div id="codex-units" class="unit-table"></div>
+  <div class="modal-actions"><button class="primary" data-close>Close</button></div>
+</template>
+
+<script type="module" src="/static/js/main.js"></script>
+</body>
+</html>
