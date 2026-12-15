@@ -74,8 +74,9 @@ class Handler(BaseHTTPRequestHandler):
         rel = "index.html" if path in ("", "/") else path.lstrip("/")
         if rel.startswith("static/"):
             rel = rel[len("static/"):]
-        full = os.path.normpath(os.path.join(STATIC, rel))
-        if not full.startswith(STATIC) or not os.path.isfile(full):
+        base = os.path.realpath(STATIC)
+        full = os.path.realpath(os.path.join(base, rel))
+        if not full.startswith(base + os.sep) or not os.path.isfile(full):
             self.send_error(404, "Not found")
             return
         ctype = mimetypes.guess_type(full)[0] or "application/octet-stream"
