@@ -29,6 +29,10 @@ GAMES: Dict[str, Game] = {}
 LOCK = threading.Lock()
 MAX_GAMES = 64
 
+# Minimal images (Alpine) ship no system MIME table, so the fonts would
+# otherwise go out as application/octet-stream.
+mimetypes.add_type("font/woff2", ".woff2")
+
 
 def _new_game(body: dict) -> Game:
     sc = scenarios.load(body.get("scenario", "cannae"))

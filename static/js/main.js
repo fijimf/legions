@@ -30,7 +30,7 @@ async function call(method, url, body) {
 
 // =========================================================== menu
 async function boot() {
-  const [sc, rules] = await Promise.all([call('GET', '/api/scenarios'), call('GET', '/api/rules')]);
+  const [sc, rules] = await Promise.all([call('GET', 'api/scenarios'), call('GET', 'api/rules')]);
   A.scenarios = sc.scenarios; A.rules = rules;
   const wrap = $('#cards');
   for (const s of A.scenarios) {
@@ -62,16 +62,16 @@ async function boot() {
   $('#btn-menu').onclick = () => { $('#game').classList.add('hidden'); $('#menu').classList.remove('hidden'); A.S = null; A.mapCv = null; checkResume(); };
   $('#btn-end').onclick = () => endTurn(); $('#btn-undo').onclick = () => act({ type: 'undo' }); $('#btn-next').onclick = nextUnit;
   $('#btn-speed').onclick = () => { const i = (SPEEDS.findIndex(s => s[0] === A.speed) + 1) % SPEEDS.length; A.speed = SPEEDS[i][0]; $('#btn-speed').textContent = SPEEDS[i][1]; };
-  $('#btn-resume').onclick = async () => { try { const r = await call('GET', '/api/games/' + localStorage.getItem('legions.game')); initGame(r.state, true); } catch (e) { $('#btn-resume').classList.add('hidden'); } };
+  $('#btn-resume').onclick = async () => { try { const r = await call('GET', 'api/games/' + localStorage.getItem('legions.game')); initGame(r.state, true); } catch (e) { $('#btn-resume').classList.add('hidden'); } };
   checkResume(); bindInput(); requestAnimationFrame(frame);
 }
 async function checkResume() {
   const id = localStorage.getItem('legions.game'); let ok = false;
-  if (id) { try { const r = await call('GET', '/api/games/' + id); ok = !r.state.winner; } catch (e) { /* gone */ } }
+  if (id) { try { const r = await call('GET', 'api/games/' + id); ok = !r.state.winner; } catch (e) { /* gone */ } }
   $('#btn-resume').classList.toggle('hidden', !ok);
 }
 async function startGame(scenario, controllers) {
-  try { const r = await call('POST', '/api/games', { scenario, controllers, difficulty: A.diff }); initGame(r.state, false); }
+  try { const r = await call('POST', 'api/games', { scenario, controllers, difficulty: A.diff }); initGame(r.state, false); }
   catch (e) { alert(e.message); }
 }
 
@@ -378,7 +378,7 @@ function endTurn() { if (myTurn() && !A.busy) { A.sel = null; act({ type: 'end_t
 // =========================================================== talking to the referee
 async function act(action) {
   if (A.busy || !A.S) return; A.busy = true; hideTip(); hideChoice(); refreshChrome();
-  try { const r = await call('POST', `/api/games/${A.S.id}/act`, { action }); await play(r.events); ingest(r.state); }
+  try { const r = await call('POST', `api/games/${A.S.id}/act`, { action }); await play(r.events); ingest(r.state); }
   catch (e) { toast(e.message); }
   A.busy = false; afterAct();
 }
@@ -394,7 +394,7 @@ async function aiLoop() {
   const gid = A.S.id;
   try {
     while (A.S && A.S.id === gid && !A.S.winner && !isHuman(A.S.active)) {
-      const r = await call('POST', `/api/games/${gid}/ai`); if (!A.S || A.S.id !== gid) break;
+      const r = await call('POST', `api/games/${gid}/ai`); if (!A.S || A.S.id !== gid) break;
       await play(r.events); ingest(r.state); if (r.events.length) await sleep(140);
     }
   } catch (e) { toast(e.message); }
